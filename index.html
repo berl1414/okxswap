@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PiSwap Exchange</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#08060b;font-family:'Segoe UI',sans-serif;min-height:100vh;color:#fff;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(99,30,200,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(31,199,212,.1) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(118,69,217,.1) 0%,transparent 50%);pointer-events:none;z-index:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;position:relative;z-index:10;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(8,6,11,.8);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#7645d9,#31d0aa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-links{display:flex;gap:2px;list-style:none}
+.nav-links a{color:rgba(255,255,255,.5);text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:12px;cursor:pointer;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,.08)}
+.nav-links a.active{color:#31d0aa}
+.nav-right{display:flex;gap:10px;align-items:center}
+.chain-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer}
+.connect-btn{background:linear-gradient(135deg,#7645d9,#5c27c0);color:#fff;border:none;padding:10px 20px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(118,69,217,.4)}
+.connect-btn:hover{transform:translateY(-1px)}
+.page{display:none;position:relative;z-index:1;padding:30px 20px 60px;min-height:calc(100vh - 66px)}
+.page.active{display:block}
+.t-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;overflow:hidden}
+.swap-wrap{display:flex;flex-direction:column;align-items:center}
+.price-ticker{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.ticker-pill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:30px;padding:8px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.ticker-pill .sym{color:rgba(255,255,255,.5)}
+.ticker-pill .val{color:#31d0aa}
+.change-up{color:#31d0aa;font-size:11px}
+.change-dn{color:#ed4b4b;font-size:11px}
+.swap-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.25);border-radius:24px;padding:20px;width:100%;max-width:440px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:20px;font-weight:700}
+.settings-btn{background:none;border:none;color:rgba(255,255,255,.4);font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.token-box{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin-bottom:4px;transition:border-color .2s}
+.token-box:focus-within{border-color:rgba(118,69,217,.5)}
+.box-lbl{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:8px;font-weight:500}
+.token-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.token-input{background:none;border:none;outline:none;color:#fff;font-size:24px;font-weight:700;width:100%;min-width:0}
+.token-input::placeholder{color:rgba(255,255,255,.2)}
+.token-sel{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.token-sel:hover{background:rgba(255,255,255,.14);border-color:rgba(118,69,217,.4)}
+.t-sym{font-size:15px;font-weight:700}
+.t-bal{font-size:12px;color:rgba(255,255,255,.35);margin-top:6px;text-align:right}
+.t-bal span{color:#7645d9;cursor:pointer;font-weight:600}
+.swap-center{display:flex;justify-content:center;margin:2px 0;position:relative;z-index:2}
+.arrow-btn{background:linear-gradient(135deg,#7645d9,#5c27c0);border:3px solid #150d2b;border-radius:12px;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;transition:all .3s}
+.arrow-btn:hover{transform:rotate(180deg) scale(1.1)}
+.price-info{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px;color:rgba(255,255,255,.5)}
+.p-row{display:flex;justify-content:space-between;padding:3px 0}
+.p-row span:last-child{color:rgba(255,255,255,.8);font-weight:500}
+.p-green{color:#31d0aa}
+.swap-btn{width:100%;padding:16px;background:linear-gradient(135deg,#7645d9,#5c27c0);color:#fff;border:none;border-radius:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;transition:all .2s;box-shadow:0 4px 20px rgba(118,69,217,.35)}
+.swap-btn:hover{transform:translateY(-2px)}
+.stats-bar{display:flex;gap:32px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+.stat{text-align:center}
+.stat-val{font-size:18px;font-weight:800}
+.stat-lbl{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px}
+.vdivider{width:1px;background:rgba(255,255,255,.08);height:30px}
+.liq-hero{text-align:center;padding:40px 20px 20px}
+.liq-hero h1{font-size:36px;font-weight:900;background:linear-gradient(135deg,#7645d9,#31d0aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.liq-hero p{color:rgba(255,255,255,.5);font-size:15px;max-width:560px;margin:0 auto 30px}
+.liq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:960px;margin:0 auto 40px}
+.liq-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.2);border-radius:20px;padding:22px;transition:all .3s}
+.liq-card:hover{border-color:rgba(118,69,217,.5);transform:translateY(-3px);box-shadow:0 12px 32px rgba(118,69,217,.2)}
+.liq-card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.liq-icons{display:flex}
+.liq-icons .t-icon:last-child{margin-left:-8px;border:2px solid #150d2b}
+.liq-card h3{font-size:17px;font-weight:700}
+.liq-card-stat{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}
+.liq-card-stat span:first-child{color:rgba(255,255,255,.45)}
+.liq-card-stat span:last-child{font-weight:700;color:#31d0aa}
+.liq-add-btn{width:100%;padding:11px;background:linear-gradient(135deg,#7645d9,#5c27c0);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px}
+.pi-apps-section{max-width:960px;margin:0 auto;padding:0 0 40px}
+.pi-apps-section h2{font-size:22px;font-weight:800;margin-bottom:20px;text-align:center}
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.app-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;text-align:center;cursor:pointer;transition:all .2s}
+.app-card:hover{border-color:rgba(118,69,217,.4);background:rgba(118,69,217,.08)}
+.app-card .app-ico{font-size:32px;margin-bottom:10px}
+.app-card h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.app-card p{font-size:12px;color:rgba(255,255,255,.4);line-height:1.4}
+.dev-section{max-width:960px;margin:0 auto 40px;background:linear-gradient(135deg,rgba(118,69,217,.15),rgba(49,208,170,.1));border:1px solid rgba(118,69,217,.25);border-radius:24px;padding:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.dev-section h2{font-size:24px;font-weight:800}
+.dev-section p{color:rgba(255,255,255,.55);font-size:14px;margin-top:6px;max-width:500px}
+.dev-btn{background:linear-gradient(135deg,#7645d9,#5c27c0);color:#fff;border:none;padding:12px 24px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer}
+.farm-hero{text-align:center;padding:40px 20px 20px}
+.farm-hero h1{font-size:36px;font-weight:900;background:linear-gradient(135deg,#f0a500,#e65c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.farm-hero p{color:rgba(255,255,255,.5);font-size:15px;margin-bottom:24px}
+.farm-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:28px}
+.ftab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.55);padding:9px 22px;border-radius:30px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s}
+.ftab.active,.ftab:hover{background:rgba(118,69,217,.25);border-color:rgba(118,69,217,.4);color:#fff}
+.farm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;max-width:1060px;margin:0 auto}
+.farm-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.18);border-radius:22px;padding:22px;transition:all .3s}
+.farm-card:hover{border-color:rgba(118,69,217,.45);transform:translateY(-3px)}
+.farm-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.farm-pair{display:flex;align-items:center;gap:10px}
+.farm-icons{display:flex}
+.farm-icons .t-icon:last-child{margin-left:-6px;border:2px solid #150d2b}
+.farm-pair-name{font-size:16px;font-weight:800}
+.farm-pair-sub{font-size:12px;color:rgba(255,255,255,.4)}
+.farm-badge{background:rgba(118,69,217,.25);border:1px solid rgba(118,69,217,.4);color:#c9b3ff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.farm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.fs{background:rgba(255,255,255,.03);border-radius:12px;padding:10px 12px}
+.fs-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:3px}
+.fs-val{font-size:16px;font-weight:700}
+.fs-val.green{color:#31d0aa}
+.farm-earned{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;margin-bottom:14px}
+.farm-earned-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:4px}
+.farm-earned-row{display:flex;align-items:center;justify-content:space-between}
+.farm-earned-val{font-size:20px;font-weight:800;color:#f0c040}
+.harvest-btn{background:linear-gradient(135deg,#f0a500,#e65c00);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.stake-btn{width:100%;padding:12px;background:linear-gradient(135deg,#7645d9,#5c27c0);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.pool-wrap{max-width:1100px;margin:0 auto;padding:20px 0}
+.pool-top{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.pool-chart-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.2);border-radius:22px;padding:22px}
+.pool-chart-card h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.chart-price{font-size:32px;font-weight:900;color:#31d0aa;margin-bottom:4px}
+.pool-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pstat{background:rgba(255,255,255,.04);border-radius:12px;padding:12px}
+.pstat-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:4px}
+.pstat-val{font-size:16px;font-weight:700}
+.pool-right{display:flex;flex-direction:column;gap:14px}
+.reward-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(49,208,170,.2);border-radius:22px;padding:20px;flex:1}
+.reward-card h3{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#31d0aa;display:inline-block;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.winners-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.winner-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:10px;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.winner-addr{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);font-family:monospace}
+.winner-amt{margin-left:auto;font-size:13px;font-weight:700;color:#31d0aa}
+.winner-time{font-size:11px;color:rgba(255,255,255,.3)}
+.report-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.2);border-radius:22px;padding:20px}
+.report-card h3{font-size:16px;font-weight:700;margin-bottom:16px}
+.report-table{width:100%;border-collapse:collapse;font-size:13px}
+.report-table th{color:rgba(255,255,255,.4);font-weight:600;padding:7px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+.report-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.report-table tr:last-child td{border:none}
+.col-up{color:#31d0aa}
+.col-dn{color:#ed4b4b}
+.analytics-wrap{max-width:1100px;margin:0 auto}
+.analytics-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:14px}
+.analytics-header h1{font-size:26px;font-weight:800}
+.atabs{display:flex;gap:6px}
+.atab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.55);padding:8px 18px;border-radius:30px;cursor:pointer;font-size:13px;font-weight:600}
+.atab.active,.atab:hover{background:rgba(118,69,217,.25);border-color:rgba(118,69,217,.4);color:#fff}
+.analytics-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.15);border-radius:18px;padding:18px}
+.kpi-lbl{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:6px}
+.kpi-val{font-size:24px;font-weight:800}
+.kpi-sub{font-size:12px;margin-top:4px}
+.kpi-sub.up{color:#31d0aa}
+.kpi-sub.dn{color:#ed4b4b}
+.analytics-charts{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:24px}
+.a-chart-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.15);border-radius:20px;padding:20px}
+.a-chart-card h3{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.time-btns{display:flex;gap:4px}
+.tbtn{background:none;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer}
+.tbtn.active,.tbtn:hover{background:rgba(118,69,217,.3);border-color:rgba(118,69,217,.4);color:#fff}
+.tx-table-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.15);border-radius:20px;padding:20px;margin-bottom:24px}
+.tx-table-card h3{font-size:15px;font-weight:700;margin-bottom:16px}
+.tx-table{width:100%;border-collapse:collapse;font-size:12px}
+.tx-table th{color:rgba(255,255,255,.4);font-weight:600;padding:7px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+.tx-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tx-table tr:last-child td{border:none}
+.token-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ta-card{background:linear-gradient(145deg,#1c1230,#150d2b);border:1px solid rgba(118,69,217,.15);border-radius:20px;padding:18px}
+.ta-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ta-head h3{font-size:16px;font-weight:700}
+.ta-price{font-size:22px;font-weight:800;margin-bottom:12px}
+.ta-bar-row{font-size:12px;margin-bottom:8px}
+.ta-bar-lbl{display:flex;justify-content:space-between;color:rgba(255,255,255,.5);margin-bottom:4px}
+.ta-bar-bg{height:5px;background:rgba(255,255,255,.06);border-radius:4px}
+.ta-bar-fill{height:5px;border-radius:4px}
+.modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#1c1230;border:1px solid rgba(118,69,217,.3);border-radius:20px;width:420px;max-width:95vw;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.close-btn{background:none;border:none;color:rgba(255,255,255,.5);font-size:20px;cursor:pointer}
+.t-opt{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;cursor:pointer;transition:all .2s;border:1.5px solid transparent;margin-bottom:6px}
+.t-opt:hover{background:rgba(255,255,255,.05);border-color:rgba(118,69,217,.3)}
+.t-opt.selected{background:rgba(118,69,217,.15);border-color:rgba(118,69,217,.5)}
+.t-opt-info h4{font-size:14px;font-weight:700}
+.t-opt-info p{font-size:12px;color:rgba(255,255,255,.4)}
+.copy-btn{background:rgba(118,69,217,.18);border:1px solid rgba(118,69,217,.35);color:#c9b3ff;padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0}
+.copy-btn:hover{background:rgba(118,69,217,.35)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,#1c1230,#2a1b44);border:1px solid rgba(118,69,217,.4);border-radius:14px;padding:14px 20px;color:#fff;font-size:14px;font-weight:600;z-index:999;transition:transform .3s ease;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(49,208,170,.5)}
+.toast.error{border-color:rgba(255,80,80,.5)}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.04)}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+@keyframes shoot{0%{transform:translateX(0) translateY(0);opacity:1}100%{transform:translateX(180px) translateY(180px);opacity:0}}
+@media(max-width:700px){.pool-top,.analytics-charts{grid-template-columns:1fr}.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-icon">🥞</div>PiSwap</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('swap')" id="nav-swap" class="active">Swap</a></li>
+    <li><a onclick="showPage('liquidity')" id="nav-liquidity">Liquidity</a></li>
+    <li><a onclick="showPage('farm')" id="nav-farm">Farm</a></li>
+    <li><a onclick="showPage('pool')" id="nav-pool">Pool</a></li>
+    <li><a onclick="showPage('analytics')" id="nav-analytics">Analytics</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="chain-btn">🔴 Pi Network</button>
+    <button class="connect-btn" onclick="openWalletModal()">Connect Wallet</button>
+  </div>
+</nav>
+
+<!-- SWAP PAGE -->
+<div class="page active" id="page-swap" style="position:relative;overflow:hidden">
+  <!-- Pi Network style background -->
+  <canvas id="piCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+  <!-- Glowing orb left -->
+  <div style="position:absolute;left:-120px;top:10%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(99,30,200,.28) 0%,rgba(60,10,140,.12) 40%,transparent 70%);pointer-events:none;z-index:0;animation:orbFloat 8s ease-in-out infinite"></div>
+  <!-- Glowing orb right -->
+  <div style="position:absolute;right:-100px;bottom:5%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(49,208,170,.18) 0%,rgba(20,120,100,.08) 40%,transparent 70%);pointer-events:none;z-index:0;animation:orbFloat 10s ease-in-out infinite reverse"></div>
+  <!-- Pi sphere glow center-bottom -->
+  <div style="position:absolute;left:50%;bottom:-80px;transform:translateX(-50%);width:600px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(118,69,217,.2) 0%,transparent 70%);pointer-events:none;z-index:0"></div>
+
+  <div class="swap-wrap" style="position:relative;z-index:1">
+    <div class="price-ticker">
+      <div class="ticker-pill"><span class="sym">PI/USDT</span><span class="val" id="tick-pi">$0.1699</span><span class="change-up">▲ +2.4%</span></div>
+      <div class="ticker-pill"><span class="sym">BONE/USDT</span><span class="val">$0.48</span><span class="change-dn">▼ -1.1%</span></div>
+      <div class="ticker-pill"><span class="sym">USDT/TRY</span><span class="val">₺43.98</span><span class="change-up">▲ +0.3%</span></div>
+    </div>
+    <div class="swap-card">
+      <div class="card-hdr"><span class="card-title">Swap</span><button class="settings-btn">⚙️</button></div>
+      <div class="token-box">
+        <div class="box-lbl">You Pay</div>
+        <div class="token-row">
+          <input class="token-input" id="fromAmt" type="number" placeholder="0.0" oninput="calcOut()" min="0">
+          <div class="token-sel" onclick="openTokenModal('from')">
+            <div class="t-icon" id="fromIco" style="width:26px;height:26px"></div>
+            <span class="t-sym" id="fromSym">PI</span>
+            <span style="color:rgba(255,255,255,.4);font-size:10px">▼</span>
+          </div>
+        </div>
+        <div class="t-bal">Balance: <span onclick="setMax()">128.50</span> <span id="fromSymBal">PI</span></div>
+      </div>
+      <div class="swap-center">
+        <button class="arrow-btn" onclick="flipTokens()">⇅</button>
+      </div>
+      <div class="token-box">
+        <div class="box-lbl">You Receive</div>
+        <div class="token-row">
+          <input class="token-input" id="toAmt" type="number" placeholder="0.0" readonly>
+          <div class="token-sel" onclick="openTokenModal('to')">
+            <div class="t-icon" id="toIco" style="width:26px;height:26px"></div>
+            <span class="t-sym" id="toSym">USDT</span>
+            <span style="color:rgba(255,255,255,.4);font-size:10px">▼</span>
+          </div>
+        </div>
+        <div class="t-bal">Balance: <span>250.00</span> <span id="toSymBal">USDT</span></div>
+      </div>
+      <div class="price-info" id="priceInfo" style="display:none">
+        <div class="p-row"><span>Price</span><span id="priceDisp">-</span></div>
+        <div class="p-row"><span>Price Impact</span><span class="p-green">~0.04%</span></div>
+        <div class="p-row"><span>Slippage</span><span>0.5%</span></div>
+        <div class="p-row"><span>Network Fee</span><span>~$0.03</span></div>
+      </div>
+      <button class="swap-btn" onclick="doSwap()">Swap</button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-val">$124M</div><div class="stat-lbl">Total Liquidity</div></div>
+      <div class="vdivider"></div>
+      <div class="stat"><div class="stat-val">$8.2M</div><div class="stat-lbl">24h Volume</div></div>
+      <div class="vdivider"></div>
+      <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Tokens</div></div>
+      <div class="vdivider"></div>
+      <div class="stat"><div class="stat-val">12K+</div><div class="stat-lbl">Traders</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIQUIDITY PAGE -->
+<div class="page" id="page-liquidity">
+  <div class="liq-hero">
+    <h1>Pi Apps Platform</h1>
+    <p>Add liquidity to PiSwap pools and earn trading fees. Build and deploy Pi Network applications using our developer tools.</p>
+  </div>
+  <div class="liq-grid">
+    <div class="liq-card">
+      <div class="liq-card-head">
+        <div class="liq-icons">
+          <div class="t-icon" id="liq-pi-a" style="width:32px;height:32px"></div>
+          <div class="t-icon" style="width:32px;height:32px;background:linear-gradient(135deg,#26a17b,#1a7a5e)">₮</div>
+        </div>
+        <div><h3>PI / USDT</h3><p style="font-size:12px;color:rgba(255,255,255,.4)">Core Pool • 0.25% Fee</p></div>
+      </div>
+      <div class="liq-card-stat"><span>Total Liquidity</span><span>$48.2M</span></div>
+      <div class="liq-card-stat"><span>24h Volume</span><span>$3.1M</span></div>
+      <div class="liq-card-stat"><span>APR</span><span style="color:#31d0aa" id="liq-apr-pi-usdt">117.2%</span></div>
+      <button class="liq-add-btn" onclick="gtoast('Adding PI/USDT liquidity...','success')">+ Add Liquidity</button>
+    </div>
+    <div class="liq-card">
+      <div class="liq-card-head">
+        <div class="liq-icons">
+          <div class="t-icon" id="liq-pi-b" style="width:32px;height:32px"></div>
+          <div class="t-icon" style="width:32px;height:32px;background:linear-gradient(135deg,#f0a500,#e65c00)">🦴</div>
+        </div>
+        <div><h3>PI / BONE</h3><p style="font-size:12px;color:rgba(255,255,255,.4)">Incentivized • 0.25% Fee</p></div>
+      </div>
+      <div class="liq-card-stat"><span>Total Liquidity</span><span>$12.7M</span></div>
+      <div class="liq-card-stat"><span>24h Volume</span><span>$980K</span></div>
+      <div class="liq-card-stat"><span>APR</span><span style="color:#31d0aa" id="liq-apr-pi-bone">115.8%</span></div>
+      <button class="liq-add-btn" onclick="gtoast('Adding PI/BONE liquidity...','success')">+ Add Liquidity</button>
+    </div>
+    <div class="liq-card">
+      <div class="liq-card-head">
+        <div class="liq-icons">
+          <div class="t-icon" style="width:32px;height:32px;background:linear-gradient(135deg,#f0a500,#e65c00)">🦴</div>
+          <div class="t-icon" style="width:32px;height:32px;background:linear-gradient(135deg,#26a17b,#1a7a5e)">₮</div>
+        </div>
+        <div><h3>BONE / USDT</h3><p style="font-size:12px;color:rgba(255,255,255,.4)">Core Pool • 0.25% Fee</p></div>
+      </div>
+      <div class="liq-card-stat"><span>Total Liquidity</span><span>$6.4M</span></div>
+      <div class="liq-card-stat"><span>24h Volume</span><span>$420K</span></div>
+      <div class="liq-card-stat"><span>APR</span><span style="color:#31d0aa" id="liq-apr-bone-usdt">63.4%</span></div>
+      <button class="liq-add-btn" onclick="gtoast('Adding BONE/USDT liquidity...','success')">+ Add Liquidity</button>
+    </div>
+  </div>
+  <div class="pi-apps-section">
+    <h2>🌐 Pi Apps Ecosystem</h2>
+    <div class="apps-grid">
+      <div class="app-card"><div class="app-ico">🔐</div><h4>Pi Wallet</h4><p>Manage your Pi tokens with the official Pi Network wallet integration</p></div>
+      <div class="app-card"><div class="app-ico">🛒</div><h4>Pi Market</h4><p>Buy and sell goods and services using Pi as payment currency</p></div>
+      <div class="app-card"><div class="app-ico">🎮</div><h4>Pi Games</h4><p>Play blockchain games and earn Pi rewards for in-game achievements</p></div>
+      <div class="app-card"><div class="app-ico">📊</div><h4>Pi Analytics</h4><p>Real-time on-chain analytics and portfolio tracking for Pi holders</p></div>
+      <div class="app-card"><div class="app-ico">🏦</div><h4>Pi DeFi</h4><p>Lending, borrowing, and yield generation on the Pi Network blockchain</p></div>
+      <div class="app-card"><div class="app-ico">🎨</div><h4>Pi NFTs</h4><p>Create, collect, and trade NFTs powered by the Pi Network ecosystem</p></div>
+    </div>
+  </div>
+  <div class="dev-section">
+    <div>
+      <h2>🛠️ Build on Pi Network</h2>
+      <p>Join thousands of developers building the next generation of decentralized applications on the Pi Network blockchain.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="dev-btn" onclick="gtoast('Opening developer docs...','info')">📄 Documentation</button>
+      <button class="dev-btn" style="background:linear-gradient(135deg,#31d0aa,#1a9b7a)" onclick="gtoast('Opening SDK...','info')">⚡ Get SDK</button>
+    </div>
+  </div>
+</div>
+
+<!-- FARM PAGE -->
+<div class="page" id="page-farm">
+  <div class="farm-hero">
+    <h1>🌾 Yield Farming</h1>
+    <p>Stake LP tokens to earn PI, BONE & USDT rewards</p>
+  </div>
+  <div class="farm-tabs">
+    <div class="ftab active" onclick="setFarmTab(this)">🔴 Live</div>
+    <div class="ftab" onclick="setFarmTab(this)">✅ Finished</div>
+    <div class="ftab" onclick="setFarmTab(this)">⚡ Staked Only</div>
+  </div>
+  <div class="farm-grid" id="farmGrid"></div>
+</div>
+
+<!-- POOL PAGE -->
+<div class="page" id="page-pool">
+  <div class="pool-wrap">
+    <div class="pool-top">
+      <div class="pool-chart-card">
+        <h3>PI / USDT — Price Chart</h3>
+        <div class="chart-price" id="poolPrice">$0.1699</div>
+        <div style="font-size:13px;color:#31d0aa;margin-bottom:12px">▲ +2.4% (24h)</div>
+        <canvas id="poolChart" height="160"></canvas>
+        <div class="pool-stats-grid">
+          <div class="pstat"><div class="pstat-lbl">Market Cap</div><div class="pstat-val">$1.84B</div></div>
+          <div class="pstat"><div class="pstat-lbl">24h Volume</div><div class="pstat-val">$38.2M</div></div>
+          <div class="pstat"><div class="pstat-lbl">Circulating</div><div class="pstat-val">10.8B PI</div></div>
+          <div class="pstat"><div class="pstat-lbl">All-Time High</div><div class="pstat-val">$2.98</div></div>
+        </div>
+      </div>
+      <div class="pool-right">
+        <div class="reward-card">
+          <h3><span class="live-dot"></span> Live Winners</h3>
+          <div class="winners-list" id="winnersList"></div>
+        </div>
+      </div>
+    </div>
+    <div class="report-card">
+      <h3>📈 Earnings Report</h3>
+      <table class="report-table">
+        <thead><tr><th>Period</th><th>PI Volume</th><th>BONE Volume</th><th>USDT Volume</th><th>Total Fees</th><th>APR</th></tr></thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS PAGE -->
+<div class="page" id="page-analytics">
+  <div class="analytics-wrap">
+    <div class="analytics-header">
+      <h1>📊 Analytics</h1>
+      <div class="atabs">
+        <div class="atab active" onclick="setAtab(this)">Overview</div>
+        <div class="atab" onclick="setAtab(this)">Tokens</div>
+        <div class="atab" onclick="setAtab(this)">Pairs</div>
+      </div>
+    </div>
+    <div class="analytics-kpis">
+      <div class="kpi"><div class="kpi-lbl">Total Value Locked</div><div class="kpi-val">$124.5M</div><div class="kpi-sub up">▲ +5.2% (24h)</div></div>
+      <div class="kpi"><div class="kpi-lbl">24h Trading Volume</div><div class="kpi-val">$8.24M</div><div class="kpi-sub up">▲ +12.1%</div></div>
+      <div class="kpi"><div class="kpi-lbl">24h Transactions</div><div class="kpi-val">18,432</div><div class="kpi-sub up">▲ +8.7%</div></div>
+      <div class="kpi"><div class="kpi-lbl">PI Price</div><div class="kpi-val" id="kpi-pi">$0.1699</div><div class="kpi-sub up">▲ +2.4%</div></div>
+      <div class="kpi"><div class="kpi-lbl">BONE Price</div><div class="kpi-val">$0.48</div><div class="kpi-sub dn">▼ -1.1%</div></div>
+      <div class="kpi"><div class="kpi-lbl">USDT/TRY</div><div class="kpi-val">₺43.98</div><div class="kpi-sub up">▲ +0.3%</div></div>
+    </div>
+    <div class="analytics-charts">
+      <div class="a-chart-card">
+        <h3>Volume / Liquidity
+          <div class="time-btns">
+            <button class="tbtn active" onclick="setTbtn(this)">24H</button>
+            <button class="tbtn" onclick="setTbtn(this)">7D</button>
+            <button class="tbtn" onclick="setTbtn(this)">30D</button>
+          </div>
+        </h3>
+        <canvas id="analyticsChart" height="200"></canvas>
+      </div>
+      <div class="a-chart-card">
+        <h3>Token Distribution</h3>
+        <canvas id="donutChart" height="200"></canvas>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:12px">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:12px;height:12px;border-radius:3px;background:#7645d9"></div><span style="color:rgba(255,255,255,.6)">PI</span><span style="margin-left:auto;font-weight:700">61.4%</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:12px;height:12px;border-radius:3px;background:#31d0aa"></div><span style="color:rgba(255,255,255,.6)">USDT</span><span style="margin-left:auto;font-weight:700">28.2%</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:12px;height:12px;border-radius:3px;background:#f0a500"></div><span style="color:rgba(255,255,255,.6)">BONE</span><span style="margin-left:auto;font-weight:700">10.4%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tx-table-card">
+      <h3>Recent Transactions</h3>
+      <table class="tx-table">
+        <thead><tr><th>Type</th><th>Token In</th><th>Token Out</th><th>Value</th><th>Account</th><th>Time</th></tr></thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+    <div class="token-analysis" id="tokenAnalysis"></div>
+  </div>
+</div>
+
+<!-- WALLET MODAL -->
+<div class="modal-overlay" id="walletOverlay" onclick="walletBgClose(event)">
+  <div class="modal">
+    <div class="modal-title">
+      <span>🔗 Connect Wallet</span>
+      <button class="close-btn" onclick="closeWalletModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:16px">Select your wallet to continue.</p>
+    <div id="walletList"></div>
+    <div style="margin-top:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px">
+      <div style="font-size:12px;color:rgba(255,255,255,.4);margin-bottom:10px;font-weight:600">Supported Tokens</div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="display:flex;align-items:center;gap:7px">
+          <canvas id="sup-pi-canvas" width="28" height="28" style="border-radius:50%;display:block"></canvas>
+          <span style="font-size:13px;font-weight:700">PI</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f0a500,#e65c00);display:flex;align-items:center;justify-content:center;font-size:15px">🦴</div>
+          <span style="font-size:13px;font-weight:700">BONE</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#26a17b,#1a7a5e);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff">₮</div>
+          <span style="font-size:13px;font-weight:700">USDT</span>
+        </div>
+        <span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,.3)">Pi Network Chain</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOKEN SELECT MODAL -->
+<div class="modal-overlay" id="tokenOverlay" onclick="tokenBgClose(event)">
+  <div class="modal" style="width:380px">
+    <div class="modal-title">Select Token<button class="close-btn" onclick="closeTokenModal()">✕</button></div>
+    <div id="tokenList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ── PI LOGO canvas draw helper ──
+function drawPiCanvas(canvas, size) {
+  canvas.width = size;
+  canvas.height = size;
+  var ctx = canvas.getContext('2d');
+  var cx = size/2, cy = size/2, r = size/2;
+  var grad = ctx.createLinearGradient(0,0,size,size);
+  grad.addColorStop(0,'#8B5CF6');
+  grad.addColorStop(1,'#5B21B6');
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
+  ctx.fillStyle='#fff'; ctx.strokeStyle='#fff'; ctx.lineCap='round'; ctx.lineJoin='round';
+  var lw = Math.max(2, size*0.075);
+  ctx.lineWidth = lw;
+  // top bar
+  ctx.fillRect(size*.18, size*.265, size*.64, lw);
+  // left leg
+  ctx.beginPath(); ctx.moveTo(size*.30, size*.265); ctx.lineTo(size*.30, size*.74); ctx.stroke();
+  // right leg
+  ctx.beginPath(); ctx.moveTo(size*.70, size*.265); ctx.lineTo(size*.70, size*.74); ctx.stroke();
+  // arch
+  ctx.beginPath(); ctx.arc(cx, size*.57, size*.205, 0, Math.PI); ctx.stroke();
+}
+
+function setPiIcon(el, size) {
+  el.innerHTML='';
+  var c = document.createElement('canvas');
+  c.style.borderRadius='50%'; c.style.display='block';
+  drawPiCanvas(c, size);
+  el.appendChild(c);
+}
+
+// ── TOKEN DATA ──
+var TOKENS = {
+  PI:   {symbol:'PI',   name:'Pi Network',    isPI:true,  bg:'',                                         icon:'',  price:0.1699, balance:128.5},
+  BONE: {symbol:'BONE', name:'Bone ShibaSwap', isPI:false, bg:'linear-gradient(135deg,#f0a500,#e65c00)',  icon:'🦴', price:0.48,   balance:45.2},
+  USDT: {symbol:'USDT', name:'Tether USD',     isPI:false, bg:'linear-gradient(135deg,#26a17b,#1a7a5e)',  icon:'₮',  price:1.0,    balance:250}
+};
+
+function renderTIcon(el, sym, size) {
+  size = size || 26;
+  if(sym === 'PI') {
+    el.style.background = 'none';
+    setPiIcon(el, size);
+  } else {
+    var t = TOKENS[sym];
+    el.innerHTML = t.icon;
+    el.style.background = t.bg;
+    el.style.fontSize = Math.round(size*0.55)+'px';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+  }
+}
+
+// ── PAGE NAVIGATION ──
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.nav-links a').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+  if(p==='pool') initPool();
+  if(p==='analytics') initAnalytics();
+  if(p==='farm') renderFarm();
+  if(p==='liquidity') {
+    setTimeout(function(){
+      renderTIcon(document.getElementById('liq-pi-a'),'PI',32);
+      renderTIcon(document.getElementById('liq-pi-b'),'PI',32);
+    },50);
+  }
+}
+
+// ── SWAP ──
+var fromTok='PI', toTok='USDT';
+
+function updateSwapUI() {
+  renderTIcon(document.getElementById('fromIco'), fromTok, 26);
+  renderTIcon(document.getElementById('toIco'), toTok, 26);
+  document.getElementById('fromSym').textContent = fromTok;
+  document.getElementById('toSym').textContent = toTok;
+  document.getElementById('fromSymBal').textContent = fromTok;
+  document.getElementById('toSymBal').textContent = toTok;
+  calcOut();
+}
+function calcOut() {
+  var amt = parseFloat(document.getElementById('fromAmt').value);
+  if(!amt || amt<=0) {
+    document.getElementById('toAmt').value='';
+    document.getElementById('priceInfo').style.display='none';
+    return;
+  }
+  var ft=TOKENS[fromTok], tt=TOKENS[toTok], rate=ft.price/tt.price;
+  document.getElementById('toAmt').value=(amt*rate*0.997).toFixed(6);
+  document.getElementById('priceDisp').textContent='1 '+fromTok+' = '+rate.toFixed(6)+' '+toTok;
+  document.getElementById('priceInfo').style.display='block';
+}
+function flipTokens(){var tmp=fromTok;fromTok=toTok;toTok=tmp;updateSwapUI();}
+function setMax(){document.getElementById('fromAmt').value=TOKENS[fromTok].balance;calcOut();}
+function doSwap(){
+  var amt=parseFloat(document.getElementById('fromAmt').value);
+  if(!amt||amt<=0){gtoast('⚠️ Enter an amount','error');return;}
+  openWalletModal();
+}
+
+// ── TOKEN MODAL ──
+var activeTokenSide=null;
+function openTokenModal(side) {
+  activeTokenSide=side;
+  var cur=side==='from'?fromTok:toTok, other=side==='from'?toTok:fromTok;
+  var html='';
+  Object.values(TOKENS).forEach(function(t) {
+    var dis = t.symbol===other;
+    var icoHtml;
+    if(t.isPI) {
+      icoHtml='<div style="width:38px;height:38px;flex-shrink:0" id="topt-pi-'+side+'"></div>';
+    } else {
+      icoHtml='<div class="t-icon" style="width:38px;height:38px;font-size:17px;background:'+t.bg+'">'+t.icon+'</div>';
+    }
+    html+='<div class="t-opt'+(t.symbol===cur?' selected':'')+(dis?' disabled':'')+'" '
+      +(dis?'':'onclick="selectToken(\''+t.symbol+'\')"')
+      +' style="'+(dis?'opacity:.4;pointer-events:none':'')+'">'
+      +icoHtml
+      +'<div class="t-opt-info"><h4>'+t.symbol+'</h4><p>'+t.name+'</p></div>'
+      +'<div style="margin-left:auto;text-align:right"><div style="font-size:13px;font-weight:700">$'+t.price.toFixed(4)+'</div>'
+      +'<div style="font-size:11px;color:rgba(255,255,255,.4)">'+t.balance+'</div></div>'
+      +'</div>';
+  });
+  document.getElementById('tokenList').innerHTML=html;
+  document.getElementById('tokenOverlay').classList.add('open');
+  setTimeout(function(){
+    var el=document.getElementById('topt-pi-'+side);
+    if(el) setPiIcon(el,38);
+  },30);
+}
+function selectToken(sym) {
+  if(activeTokenSide==='from'){if(sym===toTok){var tmp=fromTok;fromTok=toTok;toTok=tmp;}else fromTok=sym;}
+  else{if(sym===fromTok){var tmp=fromTok;fromTok=toTok;toTok=tmp;}else toTok=sym;}
+  closeTokenModal(); updateSwapUI();
+}
+function closeTokenModal(){document.getElementById('tokenOverlay').classList.remove('open');activeTokenSide=null;}
+function tokenBgClose(e){if(e.target===document.getElementById('tokenOverlay'))closeTokenModal();}
+
+// ── WALLET MODAL ──
+var PI_ADDR  = 'MDFNWH6ZFJVHJDLBMNOUT35X4EEKQVJAO3ZDL4NL7VQJLC4PJOQFWAAAAAAYORR5SGCMO';
+var OKX_ADDR = 'TGRRd86WX7howPmdXpsRfkr4rQoMH6G3TL';
+
+var OKX_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' rx='28' fill='%23000'/><rect x='30' y='30' width='55' height='55' rx='8' fill='white'/><rect x='73' y='73' width='55' height='55' rx='8' fill='white'/><rect x='116' y='30' width='55' height='55' rx='8' fill='white'/><rect x='30' y='116' width='55' height='55' rx='8' fill='white'/><rect x='116' y='116' width='55' height='55' rx='8' fill='white'/></svg>";
+
+var WALLETS = [
+  {name:'Pi Wallet',       isPI:true,  isOKX:false, bg:'',    desc:'Official Pi Network Wallet',  addr:PI_ADDR,  copyLabel:'Copy PI Address'},
+  {name:'OKX USDT',        isPI:false, isOKX:true,  bg:'#000',desc:'OKX Exchange — TRC20 USDT',   addr:OKX_ADDR, copyLabel:'Copy USDT Address'},
+  {name:'MetaMask',        isPI:false, isOKX:false, bg:'linear-gradient(135deg,#f6851b,#e2761b)',  desc:'Browser Extension Wallet',    addr:null, icon:'🦊'},
+  {name:'WalletConnect',   isPI:false, isOKX:false, bg:'linear-gradient(135deg,#3b99fc,#1a6fd4)',  desc:'Scan with any mobile wallet',  addr:null, icon:'🔵'},
+  {name:'Trust Wallet',    isPI:false, isOKX:false, bg:'linear-gradient(135deg,#3375bb,#1a56a0)',  desc:'Mobile & Browser Wallet',     addr:null, icon:'🛡️'},
+];
+
+function openWalletModal() {
+  var html='';
+  WALLETS.forEach(function(w,i) {
+    var icoHtml;
+    if(w.isPI) {
+      icoHtml='<div id="wlt-pi-ico" style="width:42px;height:42px;border-radius:14px;overflow:hidden;flex-shrink:0"></div>';
+    } else if(w.isOKX) {
+      icoHtml='<img src="'+OKX_SVG+'" style="width:42px;height:42px;border-radius:14px;flex-shrink:0">';
+    } else {
+      icoHtml='<div style="width:42px;height:42px;border-radius:14px;background:'+w.bg+';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+w.icon+'</div>';
+    }
+    var rightHtml;
+    if(w.addr) {
+      rightHtml='<button class="copy-btn" onclick="event.stopPropagation();copyAddr(\''+w.addr+'\',\''+w.name+'\')">📋 '+w.copyLabel+'</button>';
+    } else {
+      rightHtml='<span style="color:rgba(255,255,255,.2);font-size:18px;margin-left:auto">›</span>';
+    }
+    var clickFn = w.addr ? '' : 'connectWith(\''+w.name+'\')';
+    html+='<div class="t-opt" onclick="'+clickFn+'" style="cursor:'+(w.addr?'default':'pointer')+'">'
+      +icoHtml
+      +'<div class="t-opt-info"><h4>'+w.name+'</h4><p>'+w.desc+'</p></div>'
+      +rightHtml+'</div>';
+  });
+  document.getElementById('walletList').innerHTML=html;
+  document.getElementById('walletOverlay').classList.add('open');
+  setTimeout(function(){
+    var piIco = document.getElementById('wlt-pi-ico');
+    if(piIco) setPiIcon(piIco, 42);
+    var supC = document.getElementById('sup-pi-canvas');
+    if(supC) drawPiCanvas(supC, 28);
+  }, 30);
+}
+function copyAddr(addr, name) {
+  try {
+    navigator.clipboard.writeText(addr).then(function(){
+      gtoast('✅ '+name+' adresi kopyalandı!','success');
+    });
+  } catch(e) {
+    var ta=document.createElement('textarea');ta.value=addr;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    gtoast('✅ '+name+' adresi kopyalandı!','success');
+  }
+}
+function connectWith(name){closeWalletModal();gtoast('🔗 Connecting to '+name+'...','success');}
+function closeWalletModal(){document.getElementById('walletOverlay').classList.remove('open');}
+function walletBgClose(e){if(e.target===document.getElementById('walletOverlay'))closeWalletModal();}
+
+// ── FARM ──
+var FARMS = [
+  {pair:'PI / USDT',  toks:['PI','USDT'], aprMin:114, aprMax:120, tvl:'$48.2M', earn:'PI',        mult:'40x'},
+  {pair:'PI / BONE',  toks:['PI','BONE'], aprMin:114, aprMax:120, tvl:'$12.7M', earn:'PI + BONE', mult:'20x'},
+  {pair:'BONE / USDT',toks:['BONE','USDT'],aprMin:48, aprMax:82,  tvl:'$6.4M',  earn:'BONE',      mult:'10x'},
+];
+var farmEarned=[0,0,0], farmInterval=null;
+
+function renderFarm() {
+  var html='';
+  FARMS.forEach(function(f,i) {
+    function icoHtml(sym, extra) {
+      if(sym==='PI') return '<div class="t-icon farm" id="farm-ico-'+i+'-'+(extra||0)+'" style="width:30px;height:30px'+(extra?';margin-left:-6px;border:2px solid #150d2b':'')+';overflow:hidden"></div>';
+      var t=TOKENS[sym];
+      return '<div class="t-icon" style="width:30px;height:30px;background:'+t.bg+';font-size:14px'+(extra?';margin-left:-6px;border:2px solid #150d2b':'')+'">'+(t.icon)+'</div>';
+    }
+    html+='<div class="farm-card">'
+      +'<div class="farm-card-head"><div class="farm-pair"><div class="farm-icons">'+icoHtml(f.toks[0],0)+icoHtml(f.toks[1],1)+'</div>'
+      +'<div><div class="farm-pair-name">'+f.pair+'</div><div class="farm-pair-sub">Earn '+f.earn+'</div></div></div>'
+      +'<div class="farm-badge">'+f.mult+'</div></div>'
+      +'<div class="farm-stats">'
+      +'<div class="fs"><div class="fs-lbl">APR</div><div class="fs-val green" id="farm-apr-'+i+'">'+(f.aprMin+(Math.random()*(f.aprMax-f.aprMin))).toFixed(1)+'%</div></div>'
+      +'<div class="fs"><div class="fs-lbl">TVL</div><div class="fs-val">'+f.tvl+'</div></div>'
+      +'</div>'
+      +'<div class="farm-earned"><div class="farm-earned-lbl">'+f.earn+' EARNED</div>'
+      +'<div class="farm-earned-row"><span class="farm-earned-val" id="fe-'+i+'">'+farmEarned[i].toFixed(4)+'</span>'
+      +'<button class="harvest-btn" onclick="harvest('+i+')">Harvest</button></div></div>'
+      +'<button class="stake-btn" onclick="gtoast(\'💰 Staking '+f.pair+' LP...\',\'success\')">Stake LP</button>'
+      +'</div>';
+  });
+  document.getElementById('farmGrid').innerHTML=html;
+  setTimeout(function(){
+    FARMS.forEach(function(f,i){
+      if(f.toks[0]==='PI'){var el=document.getElementById('farm-ico-'+i+'-0');if(el)setPiIcon(el,30);}
+      if(f.toks[1]==='PI'){var el=document.getElementById('farm-ico-'+i+'-1');if(el)setPiIcon(el,30);}
+    });
+  },30);
+  clearInterval(farmInterval);
+  farmInterval=setInterval(function(){
+    FARMS.forEach(function(_,i){
+      farmEarned[i]+=Math.random()*0.0002;
+      var el=document.getElementById('fe-'+i);
+      if(el)el.textContent=farmEarned[i].toFixed(4);
+    });
+  },1200);
+
+  // APR fluctuation
+  setInterval(function(){
+    FARMS.forEach(function(f,i){
+      var el=document.getElementById('farm-apr-'+i);
+      if(el){
+        var v=(f.aprMin+Math.random()*(f.aprMax-f.aprMin)).toFixed(1);
+        el.textContent=v+'%';
+      }
+    });
+    // Liquidity page APRs
+    var piUsdt=document.getElementById('liq-apr-pi-usdt');
+    if(piUsdt)piUsdt.textContent=(114+Math.random()*6).toFixed(1)+'%';
+    var piBone=document.getElementById('liq-apr-pi-bone');
+    if(piBone)piBone.textContent=(114+Math.random()*6).toFixed(1)+'%';
+    var boneUsdt=document.getElementById('liq-apr-bone-usdt');
+    if(boneUsdt)boneUsdt.textContent=(48+Math.random()*34).toFixed(1)+'%';
+  },4000);
+}
+function harvest(i){
+  var a=farmEarned[i].toFixed(4);farmEarned[i]=0;
+  var el=document.getElementById('fe-'+i);if(el)el.textContent='0.0000';
+  gtoast('🌾 Harvested '+a+' '+FARMS[i].earn,'success');
+}
+function setFarmTab(el){document.querySelectorAll('.ftab').forEach(function(x){x.classList.remove('active');});el.classList.add('active');}
+
+// ── POOL ──
+var poolChartObj=null, poolPriceCur=0.1699, poolInterval=null;
+function initPool(){generatePoolChart();startLiveWinners();renderReport();}
+function generatePoolChart(){
+  var ctx=document.getElementById('poolChart').getContext('2d');
+  if(poolChartObj)poolChartObj.destroy();
+  var data=[],p=0.165;
+  for(var i=0;i<48;i++){p+=((Math.random()-.47)*.003);p=Math.max(.14,Math.min(.22,p));data.push(+p.toFixed(4));}
+  poolChartObj=drawLine(ctx,data,'#7645d9','rgba(118,69,217,.15)');
+}
+function updatePoolPrice(){
+  poolPriceCur+=((Math.random()-.49)*.001);
+  poolPriceCur=Math.max(.15,Math.min(.22,poolPriceCur));
+  var v='$'+poolPriceCur.toFixed(4);
+  var el1=document.getElementById('poolPrice');if(el1)el1.textContent=v;
+  var el2=document.getElementById('tick-pi');if(el2)el2.textContent=v;
+  var el3=document.getElementById('kpi-pi');if(el3)el3.textContent=v;
+}
+var ADDRS=['3G8xL...4dFp','7HkRn...9mWq','2PqYz...1cBv','5NjUe...8tXs','9MwAd...6rGk','4KvCb...3nHj'];
+function startLiveWinners(){
+  clearInterval(poolInterval);
+  var list=document.getElementById('winnersList');if(list)list.innerHTML='';
+  for(var i=0;i<5;i++)addWinner();
+  poolInterval=setInterval(function(){addWinner();updatePoolPrice();},2200);
+}
+function addWinner(){
+  var tok=['PI','BONE','USDT'][Math.floor(Math.random()*3)];
+  var amt=(Math.random()*400+10).toFixed(2);
+  var addr=ADDRS[Math.floor(Math.random()*ADDRS.length)];
+  var mins=Math.floor(Math.random()*5)+1;
+  var ico='<span style="font-size:15px">'+(tok==='BONE'?'🦴':'₮')+'</span>';
+  if(tok==='PI') ico='<div id="winner-pi-'+Date.now()+'" style="width:20px;height:20px;flex-shrink:0"></div>';
+  var id='wp-'+Date.now();
+  var list=document.getElementById('winnersList');if(!list)return;
+  var div=document.createElement('div');div.className='winner-row';
+  div.innerHTML='<span id="'+id+'-ico" style="display:flex;align-items:center">'+ico+'</span>'
+    +'<span class="winner-addr">'+addr+'</span>'
+    +'<span class="winner-amt">+'+amt+' '+tok+'</span>'
+    +'<span class="winner-time">'+mins+'m ago</span>';
+  list.insertBefore(div,list.firstChild);
+  if(tok==='PI'){setTimeout(function(){var c=document.querySelector('#'+id+'-ico div');if(c)setPiIcon(c,20);},30);}
+  var rows=list.querySelectorAll('.winner-row');
+  if(rows.length>12)rows[rows.length-1].remove();
+}
+function renderReport(){
+  var periods=['Today','Yesterday','This Week','Last Week','This Month'];
+  var el=document.getElementById('reportBody');if(!el)return;
+  el.innerHTML=periods.map(function(p){
+    var pv=(Math.random()*2+.5).toFixed(2)+'M',bv=(Math.random()*.5+.1).toFixed(2)+'M',uv=(Math.random()*1+.3).toFixed(2)+'M';
+    var fee=(Math.random()*12+2).toFixed(1)+'K',apr=(Math.random()*30+8).toFixed(1)+'%',up=Math.random()>.4;
+    return '<tr><td>'+p+'</td><td>'+pv+' PI</td><td>'+bv+' BONE</td><td>'+uv+' USDT</td><td>$'+fee+'</td><td class="'+(up?'col-up':'col-dn')+'">'+(up?'▲':'▼')+' '+apr+'</td></tr>';
+  }).join('');
+}
+
+// ── ANALYTICS ──
+var aChart=null,dChart=null;
+function initAnalytics(){renderTxTable();renderTokenAnalysis();buildACharts();}
+function buildACharts(){
+  var ctx=document.getElementById('analyticsChart').getContext('2d');
+  if(aChart)aChart.destroy();
+  aChart=drawBars(ctx,['00:00','04:00','08:00','12:00','16:00','20:00','Now'],[4.2,3.8,5.1,7.4,6.9,8.2,8.24].map(function(v){return v*1e6;}));
+  buildDonut();
+}
+function buildDonut(){
+  var ctx=document.getElementById('donutChart').getContext('2d');
+  if(dChart)dChart.destroy();
+  var W=ctx.canvas.width,H=ctx.canvas.height,cx=W/2,cy=H/2,r=Math.min(W,H)*.38,ri=r*.6;
+  var angle=-Math.PI/2;
+  ctx.clearRect(0,0,W,H);
+  [{p:.614,c:'#7645d9'},{p:.282,c:'#31d0aa'},{p:.104,c:'#f0a500'}].forEach(function(s){
+    var end=angle+s.p*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,end);ctx.closePath();
+    ctx.fillStyle=s.c;ctx.fill();angle=end;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,ri,0,Math.PI*2);ctx.fillStyle='#1c1230';ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 13px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('TVL',cx,cy-8);ctx.fillText('$124M',cx,cy+10);
+  dChart={destroy:function(){}};
+}
+function renderTxTable(){
+  var pairs=[['PI','USDT'],['BONE','PI'],['USDT','BONE'],['PI','BONE'],['BONE','USDT']];
+  var el=document.getElementById('txBody');if(!el)return;
+  var rows='';
+  for(var i=0;i<10;i++){
+    var pr=pairs[Math.floor(Math.random()*pairs.length)],isBuy=Math.random()>.5;
+    var amt=(Math.random()*5000+100).toFixed(2),val='$'+(Math.random()*800+20).toFixed(2);
+    var addr=ADDRS[Math.floor(Math.random()*ADDRS.length)],sec=Math.floor(Math.random()*59)+1;
+    rows+='<tr><td class="'+(isBuy?'col-up':'col-dn')+'">'+(isBuy?'▲ Buy':'▼ Sell')+'</td>'
+      +'<td>'+amt+' '+pr[0]+'</td><td>'+(Math.random()*3000+50).toFixed(2)+' '+pr[1]+'</td>'
+      +'<td>'+val+'</td><td style="font-family:monospace;color:rgba(255,255,255,.6)">'+addr+'</td>'
+      +'<td style="color:rgba(255,255,255,.4)">'+sec+'s ago</td></tr>';
+  }
+  el.innerHTML=rows;
+}
+function renderTokenAnalysis(){
+  var el=document.getElementById('tokenAnalysis');if(!el)return;
+  var tkns=[
+    {sym:'PI',  isPI:true,  price:'$0.1699',ch:'+2.4%',up:true, bars:[{l:'Liquidity Share',v:61,c:'#7645d9'},{l:'Volume Share',v:74,c:'#9c6ef0'},{l:'Price Momentum',v:68,c:'#c471ed'}]},
+    {sym:'BONE',isPI:false, price:'$0.4800',ch:'-1.1%',up:false,bars:[{l:'Liquidity Share',v:10,c:'#f0a500'},{l:'Volume Share',v:12,c:'#e67e22'},{l:'Price Momentum',v:40,c:'#e65c00'}]},
+    {sym:'USDT',isPI:false, price:'$1.0000',ch:'+0.0%',up:true, bars:[{l:'Liquidity Share',v:28,c:'#31d0aa'},{l:'Volume Share',v:44,c:'#26a17b'},{l:'Price Momentum',v:50,c:'#1a9b7a'}]},
+  ];
+  var html='';
+  tkns.forEach(function(t){
+    var icoHtml;
+    if(t.isPI){icoHtml='<div id="ta-pi-ico" style="width:36px;height:36px;flex-shrink:0"></div>';}
+    else{var tk=TOKENS[t.sym];icoHtml='<div class="t-icon" style="width:36px;height:36px;background:'+tk.bg+';font-size:16px">'+tk.icon+'</div>';}
+    html+='<div class="ta-card"><div class="ta-head">'+icoHtml+'<div><h3>'+t.sym+'</h3><div style="font-size:12px;color:rgba(255,255,255,.4)">'+TOKENS[t.sym].name+'</div></div></div>'
+      +'<div class="ta-price">'+t.price+' <span style="font-size:14px;color:'+(t.up?'#31d0aa':'#ed4b4b')+'">'+t.ch+'</span></div>'
+      +'<div>'+t.bars.map(function(b){return '<div class="ta-bar-row"><div class="ta-bar-lbl"><span>'+b.l+'</span><span style="color:#fff">'+b.v+'%</span></div><div class="ta-bar-bg"><div class="ta-bar-fill" style="width:'+b.v+'%;background:'+b.c+'"></div></div></div>';}).join('')+'</div>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+  setTimeout(function(){var el2=document.getElementById('ta-pi-ico');if(el2)setPiIcon(el2,36);},30);
+}
+function setAtab(el){document.querySelectorAll('.atab').forEach(function(x){x.classList.remove('active');});el.classList.add('active');}
+function setTbtn(el){document.querySelectorAll('.tbtn').forEach(function(x){x.classList.remove('active');});el.classList.add('active');buildACharts();}
+
+// ── CHARTS ──
+function drawLine(ctx,data,stroke,fill){
+  var W=ctx.canvas.width,H=ctx.canvas.height,pad=10;
+  var min=Math.min.apply(null,data),max=Math.max.apply(null,data),range=max-min||.001;
+  ctx.clearRect(0,0,W,H);
+  var pts=data.map(function(v,i){return{x:pad+i*(W-pad*2)/(data.length-1),y:H-pad-(v-min)/range*(H-pad*2)};});
+  var grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,fill);grad.addColorStop(1,'transparent');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H);pts.forEach(function(p){ctx.lineTo(p.x,p.y);});ctx.lineTo(pts[pts.length-1].x,H);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();pts.forEach(function(p,i){if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+  ctx.strokeStyle=stroke;ctx.lineWidth=2.5;ctx.stroke();
+  return{destroy:function(){ctx.clearRect(0,0,W,H);}};
+}
+function drawBars(ctx,labels,data){
+  var W=ctx.canvas.width,H=ctx.canvas.height,pad=30,bw=Math.floor((W-pad*2)/data.length*.65);
+  var max=Math.max.apply(null,data);
+  ctx.clearRect(0,0,W,H);
+  data.forEach(function(v,i){
+    var x=pad+i*(W-pad*2)/data.length,bh=(v/max)*(H-pad*1.5),y=H-pad-bh;
+    var g=ctx.createLinearGradient(0,y,0,H-pad);g.addColorStop(0,'#7645d9');g.addColorStop(1,'rgba(118,69,217,.3)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw,bh,4);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='10px Segoe UI';ctx.textAlign='center';
+    ctx.fillText(labels[i],x+bw/2,H-6);
+  });
+  return{destroy:function(){}};
+}
+
+// ── TOAST ──
+var toastT;
+function gtoast(msg,type){
+  type=type||'info';
+  var el=document.getElementById('toastEl');
+  el.textContent=msg;el.className='toast '+type+' show';
+  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show');},3000);
+}
+
+// ── PI NETWORK BACKGROUND (stars + particles) ──
+(function() {
+  var canvas = document.getElementById('piCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var stars = [], particles = [], W, H;
+
+  function resize() {
+    var parent = canvas.parentElement;
+    W = canvas.width  = parent.offsetWidth;
+    H = canvas.height = parent.offsetHeight || window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (var i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.6 + 0.2,
+        o: Math.random() * 0.7 + 0.1,
+        sp: Math.random() * 0.012 + 0.004,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+    particles = [];
+    for (var j = 0; j < 28; j++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.2 + 0.5,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        o: Math.random() * 0.5 + 0.1,
+        color: Math.random() > 0.5 ? '118,69,217' : '49,208,170'
+      });
+    }
+  }
+
+  var t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle deep space gradient
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0,   'rgba(5,2,18,0.92)');
+    bg.addColorStop(0.5, 'rgba(12,4,32,0.88)');
+    bg.addColorStop(1,   'rgba(3,8,22,0.92)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars
+    t += 0.01;
+    stars.forEach(function(s) {
+      var alpha = s.o * (0.5 + 0.5 * Math.sin(t * s.sp * 60 + s.ph));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.fill();
+    });
+
+    // Floating particles (purple/teal)
+    particles.forEach(function(p) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.color + ',' + p.o + ')';
+      ctx.fill();
+    });
+
+    // Occasional shooting star
+    if (Math.random() < 0.003) {
+      var sx = Math.random() * W * 0.7;
+      var sy = Math.random() * H * 0.4;
+      var len = Math.random() * 90 + 40;
+      var grad = ctx.createLinearGradient(sx, sy, sx + len, sy + len * 0.5);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.4, 'rgba(255,255,255,0.8)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + len, sy + len * 0.5);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Nebula glow patches
+    var nTime = t * 0.3;
+    [[W*0.15, H*0.3, 160, '80,20,180'], [W*0.8, H*0.6, 130, '20,140,110']].forEach(function(n) {
+      var ng = ctx.createRadialGradient(n[0], n[1], 0, n[0], n[1], n[2]);
+      ng.addColorStop(0, 'rgba('+n[3]+','+(0.06 + 0.03*Math.sin(nTime))+')');
+      ng.addColorStop(1, 'rgba('+n[3]+',0)');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.arc(n[0], n[1], n[2], 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', function() { resize(); initStars(); });
+})();
+
+// ── INIT ──
+updateSwapUI();
+setInterval(function(){
+  var v=(0.1699+(Math.random()-.5)*.002).toFixed(4);
+  var el=document.getElementById('tick-pi');if(el)el.textContent='$'+v;
+},3000);
+</script>
+</body>
+</html>
